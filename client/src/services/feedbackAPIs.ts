@@ -1,3 +1,4 @@
+import { AxiosRequestConfig } from "axios";
 import {
   IFeedback,
   IFeedbackFormState,
@@ -6,13 +7,16 @@ import {
 } from "../utils/types";
 import AxiosCommon from "./AxiosCommon";
 
-export const getAllFeedbacks = async () => AxiosCommon.get("feedbacks");
+export const getAllFeedbacks = async (config: AxiosRequestConfig = {}) =>
+  AxiosCommon.get("feedbacks", config);
 
 export const addFeedback = async (data: IFeedbackFormState) =>
   AxiosCommon.post("feedbacks", data);
 
-export const getFeedback = async (id: IFeedback["id"]) =>
-  AxiosCommon.get(`feedbacks/${id}`);
+export const getFeedback = async (
+  id: IFeedback["id"],
+  config: AxiosRequestConfig = {}
+) => AxiosCommon.get(`feedbacks/${id}`, config);
 
 export const updateFeedback = async (data: IFeedbackFormState) =>
   AxiosCommon.put("feedbacks", data);
@@ -20,8 +24,10 @@ export const updateFeedback = async (data: IFeedbackFormState) =>
 export const deleteFeedback = async (id: IFeedback["id"]) =>
   AxiosCommon.delete("feedbacks", { data: { id } });
 
-export const getCommentsForFeedback = async (feedbackId: IFeedback["id"]) =>
-  AxiosCommon.get(`comments/feedback/${feedbackId}`);
+export const getCommentsForFeedback = async (
+  feedbackId: IFeedback["id"],
+  config: AxiosRequestConfig = {}
+) => AxiosCommon.get(`comments/feedback/${feedbackId}`, config);
 
 export const addCommentForFeedback = async (data: ICommentFormState) =>
   AxiosCommon.post("comments", data);

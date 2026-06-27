@@ -22,9 +22,9 @@ export default function StatusContextProvider({ children }: any) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const fetchStatus = async () => {
+  const fetchStatus = async (controller: AbortController) => {
     try {
-      const result = await getAllStatus();
+      const result = await getAllStatus({ signal: controller.signal });
       setStatus(result.data);
       setLoading(false);
     } catch (err: any) {
@@ -35,7 +35,12 @@ export default function StatusContextProvider({ children }: any) {
   };
 
   useEffect(() => {
-    fetchStatus();
+    const controller = new AbortController();
+    fetchStatus(controller);
+
+    return () => {
+      controller.abort();
+    };
   }, []);
 
   const StatusContextState = useMemo(

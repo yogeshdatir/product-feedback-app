@@ -1,4 +1,4 @@
-import React, {
+import {
   createContext,
   type Dispatch,
   type SetStateAction,
@@ -49,9 +49,9 @@ export default function FeedbackContextProvider({ children }: IContextProps) {
     });
     setStatusCounts({ ...tempStatusCounts });
   };
-  const fetchFeedbackList = useCallback(async () => {
+  const fetchFeedbackList = useCallback(async (controller: AbortController) => {
     try {
-      const result = await getAllFeedbacks();
+      const result = await getAllFeedbacks({ signal: controller.signal });
       setFeedbackList(result.data);
       getStatusCounts(result.data);
       setLoading(false);
@@ -63,7 +63,12 @@ export default function FeedbackContextProvider({ children }: IContextProps) {
   }, []);
 
   useEffect(() => {
-    fetchFeedbackList();
+    const controller = new AbortController();
+    fetchFeedbackList(controller);
+
+    return () => {
+      controller.abort();
+    };
   }, [fetchFeedbackList]);
 
   const removeFeedback = useCallback(

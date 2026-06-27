@@ -24,20 +24,26 @@ export default function CategoryContextProvider({ children }: IContextProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const fetchCategories = async () => {
-    try {
-      const result = await getAllCategories();
-      setCategories(result.data);
-      setLoading(false);
-    } catch (err: any) {
-      setError(err);
-      console.error(err);
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchCategories = async () => {
+      try {
+        const result = await getAllCategories({ signal: controller.signal });
+        setCategories(result.data);
+        setLoading(false);
+      } catch (err: any) {
+        setError(err);
+        console.error(err);
+        setLoading(false);
+      }
+    };
+
     fetchCategories();
+
+    return () => {
+      controller.abort();
+    };
   }, []);
 
   const CategoryContextState = useMemo(
